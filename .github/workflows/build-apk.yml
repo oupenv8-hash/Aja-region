@@ -14,12 +14,15 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
-      - name: Unzip project
-        run: unzip -o '*.zip'
+      - name: Unzip newest project
+        run: |
+          rm -rf SoussAjal-Android
+          unzip -oq "$(ls SoussAjal-v*.zip | sort -V | tail -n1)"
+          grep -q 'آجال مجلس الجهة' SoussAjal-Android/app/src/main/AndroidManifest.xml
       - name: Build
         run: gradle -p SoussAjal-Android assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
         with:
-          name: SoussAjal-APK
+          name: SoussAjal-v4-APK
           path: SoussAjal-Android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
